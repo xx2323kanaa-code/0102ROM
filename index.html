@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>12ROM Safe Index</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+body { font-family: monospace; background:#111; color:#0f0; }
+#log { white-space: pre-wrap; font-size:12px; }
+button { font-size:16px; margin:4px; }
+</style>
+</head>
+
+<body>
+
+<h3>12ROM Safe Index</h3>
+
+<button onclick="safeAnalyze()">Analyze</button>
+<button onclick="copyDebugLog()">Copy Log</button>
+
+<pre id="log"></pre>
+
+<script>
+/* ====== logging ====== */
+window.DEBUG_LOG = [];
+
+function log(msg){
+  const t = new Date().toLocaleTimeString();
+  const line = `[${t}] ${msg}`;
+  DEBUG_LOG.push(line);
+  document.getElementById("log").textContent += line + "\n";
+  console.log(line);
+}
+
+function copyDebugLog(){
+  navigator.clipboard.writeText(DEBUG_LOG.join("\n"));
+  log("Log copied");
+}
+
+/* ====== analyze binding check ====== */
+function safeAnalyze(){
+  if (typeof analyze !== "function") {
+    log("ERROR: analyze() not defined");
+    alert("Analyze.js が読み込まれていません");
+    return;
+  }
+  log("safeAnalyze() → analyze()");
+  analyze();
+}
+
+/* ====== analyze.js load watchdog ====== */
+window.__ANALYZE_LOADED__ = false;
+
+setTimeout(() => {
+  if (!window.__ANALYZE_LOADED__) {
+    log("ERROR: analyze.js not loaded");
+    alert("analyze.js 読み込み失敗");
+  } else {
+    log("analyze.js loaded OK");
+  }
+}, 800);
+</script>
+
+<!-- ====== MediaPipe (必要ならここに追加) ====== -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script> -->
+
+<!-- ====== Analyze core ====== -->
+<script src="./analyze.js?v=12ROM"></script>
+
+</body>
+</html>
